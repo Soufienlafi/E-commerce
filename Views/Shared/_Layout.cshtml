@@ -1,0 +1,259 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] TechShop</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TP2.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        /* ── Custom Navbar ── */
+        .navbar-techshop {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            border-bottom: none !important;
+        }
+
+        .navbar-techshop .navbar-brand {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .navbar-techshop .navbar-brand:hover {
+            opacity: 0.85;
+        }
+
+        .navbar-techshop .navbar-brand .cart-icon {
+            font-size: 1.5rem;
+            color: #a78bfa;
+        }
+
+        .navbar-techshop .nav-link,
+        .navbar-techshop .nav-link.btn.btn-link {
+            color: #d1d5db !important;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .navbar-techshop .nav-link:hover,
+        .navbar-techshop .nav-link.btn.btn-link:hover {
+            color: #a78bfa !important;
+        }
+
+        .navbar-techshop .btn-outline-primary {
+            border-color: #a78bfa;
+            color: #a78bfa;
+        }
+
+        .navbar-techshop .btn-outline-primary:hover {
+            background-color: #a78bfa;
+            color: #fff;
+        }
+
+        .navbar-techshop .navbar-toggler {
+            border-color: #a78bfa;
+        }
+
+        .navbar-techshop .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        .navbar-techshop .dropdown-menu {
+            background: #1e1b4b;
+            border: 1px solid #4f46e5;
+        }
+
+        .navbar-techshop .dropdown-item {
+            color: #d1d5db;
+        }
+
+        .navbar-techshop .dropdown-item:hover {
+            background-color: #312e81;
+            color: #fff;
+        }
+
+        .navbar-techshop .dropdown-divider {
+            border-color: #4f46e5;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-techshop mb-3">
+            <div class="container-fluid">
+
+                <!-- Brand: Shopping Cart Icon + TechShop -->
+                <a class="navbar-brand"
+                   asp-area=""
+                   asp-controller="Product"
+                   asp-action="Index">
+                    <i class="bi bi-cart3 cart-icon"></i>
+                    TechShop
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
+                    <ul class="navbar-nav flex-grow-1 align-items-center gap-2">
+
+                        <!-- Categories sidebar toggle -->
+                        <li class="nav-item">
+                            <button class="btn btn-outline-primary"
+                                    type="button"
+                                    id="toggleMenu"
+                                    aria-label="Ouvrir la liste des catégories">
+                                <i class="bi bi-list fs-4"></i>
+                            </button>
+                        </li>
+
+                        <!-- Products link -->
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Product"
+                               asp-action="Index">
+                                <i class="bi bi-box-seam me-1"></i>Products
+                            </a>
+                        </li>
+
+                        @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+
+                                <a class="nav-link dropdown-toggle"
+                                   data-bs-toggle="dropdown"
+                                   href="#"
+                                   role="button"
+                                   aria-haspopup="true"
+                                   aria-expanded="false">
+                                    Administration
+                                </a>
+
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Admin"
+                                       asp-action="CreateRole">
+                                        Create Role
+                                    </a>
+
+                                    <div class="dropdown-divider"></div>
+
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Admin"
+                                       asp-action="ListRoles">
+                                        List Roles
+                                    </a>
+
+                                    <div class="dropdown-divider"></div>
+
+                                    <a class="dropdown-item" href="https://localhost:7112/category">
+                                        Add Category
+                                    </a>
+                                </div>
+                            </li>
+                        }
+
+                    </ul>
+
+                    <!-- Identity links -->
+                    <ul class="navbar-nav">
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <form method="post"
+                                      asp-controller="Account"
+                                      asp-action="Logout">
+
+                                    <button type="submit"
+                                            style="width:auto"
+                                            class="nav-link btn btn-link py-0">
+                                        Logout @User.Identity.Name
+                                    </button>
+
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Register
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="row">
+
+            <!-- Categories sidebar -->
+            <div class="col-md-3" id="sidebar" style="display: none;">
+                    @await Html.PartialAsync("_CategoriesMenu", ViewData["Categories"])
+            </div>
+
+            <!-- Main page content -->
+            <div class="col">
+                <main role="main" class="pb-3">
+                    @RenderBody()
+                </main>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - TechShop
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/CustomScript.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+@model IEnumerable<TP2.Models.Product>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+@{
+    ViewData["Title"] = "Liste des produits";
+    bool isAdmin = SignInManager.IsSignedIn(User) && User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="bi bi-grid-3x3-gap-fill"></i> Nos Produits
+    </h1>
+
+    @if (isAdmin)
+    {
+        <a asp-controller="Product"
+           asp-action="Create"
+           class="btn-create-new">
+            <i class="bi bi-plus-circle"></i> Créer un Produit
+        </a>
+    }
+</div>
+
+<div class="products-grid">
+    @foreach (var product in Model)
+    {
+        var photoPath = "~/images/" + (product.Image ?? "noimage.jpg");
+        var stockClass = product.QteStock > 10 ? "" : (product.QteStock > 0 ? "low" : "out");
+        var stockText  = product.QteStock > 10 ? "En stock" : (product.QteStock > 0 ? "Stock faible" : "Rupture");
+
+        <div class="product-card">
+
+            <!-- Image Area -->
+            <div class="product-image-wrapper">
+                <span class="category-badge">@product.Category.CategoryName</span>
+                <img src="@photoPath"
+                     asp-append-version="true"
+                     alt="@product.Name" />
+            </div>
+
+            <!-- Body -->
+            <div class="product-body">
+                <div class="product-name">@product.Name</div>
+
+                <div class="product-details">
+                    <div class="product-detail-row">
+                        <span class="detail-label">Prix</span>
+                        <span class="detail-value price">@product.Price.ToString("N2") TND</span>
+                    </div>
+                    <div class="product-detail-row">
+                        <span class="detail-label">Stock</span>
+                        <span class="detail-value">
+                            <span class="stock-indicator">
+                                <span class="stock-dot @stockClass"></span>
+                                @stockText (@product.QteStock)
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="card-divider" />
+
+            <!-- Actions -->
+            <div class="product-actions">
+                <a asp-controller="Product"
+                   asp-action="Details"
+                   asp-route-id="@product.ProductId"
+                   class="btn-techshop">
+                    <i class="bi bi-eye"></i> Détails
+                </a>
+
+                <a asp-controller="Panier"
+                   asp-action="AddProduct"
+                   asp-route-id="@product.ProductId"
+                   class="btn-techshop-cart">
+                    <i class="bi bi-cart-plus"></i> Panier
+                </a>
+
+                @if (isAdmin)
+                {
+                    <a asp-controller="Product"
+                       asp-action="Edit"
+                       asp-route-id="@product.ProductId"
+                       class="btn-techshop-edit">
+                        <i class="bi bi-pencil-square"></i> Edit
+                    </a>
+
+                    <a asp-controller="Product"
+                       asp-action="Delete"
+                       asp-route-id="@product.ProductId"
+                       class="btn-techshop-delete">
+                        <i class="bi bi-trash3"></i> Suppr
+                    </a>
+                }
+            </div>
+
+        </div>
+    }
+</div>
+
+<!-- Pagination -->
+<div class="pagination-techshop">
+    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+    {
+        <a asp-action="Index"
+           asp-route-categoryId="@ViewBag.CategoryId"
+           asp-route-page="@i"
+           class="page-btn">
+            @i
+        </a>
+    }
+</div>

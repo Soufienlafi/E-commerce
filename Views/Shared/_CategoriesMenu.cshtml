@@ -1,0 +1,29 @@
+@model IEnumerable<TP2.Models.Category>
+
+<div class="categories-sidebar">
+    <div class="sidebar-header">
+        <i class="bi bi-grid-fill"></i>
+        <h5>Catégories</h5>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <p class="empty-message">Aucune catégorie disponible.</p>
+    }
+    else
+    {
+        <ul class="category-list">
+            @foreach (var categorie in Model)
+            {
+                <li>
+                    <a class="category-link"
+                       asp-controller="Product" asp-action="Index"
+                       asp-route-categoryId="@categorie.CategoryId">
+                        <i class="bi bi-chevron-right"></i>
+                        @categorie.CategoryName
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</div>
